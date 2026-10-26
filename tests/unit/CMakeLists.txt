@@ -11,3 +11,9 @@ add_executable(test_protocol test_protocol.cpp)
 target_include_directories(test_protocol PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
 target_link_libraries(test_protocol PRIVATE kv_common Threads::Threads)
 add_test(NAME protocol COMMAND test_protocol)
+
+# ─── test_wal ─────────────────────────────────────────────────────────────
+add_executable(test_wal test_wal.cpp)
+target_include_directories(test_wal PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_wal PRIVATE kv_storage kv_state_machine kv_common Threads::Threads)
+add_test(NAME wal COMMAND test_wal)

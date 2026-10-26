@@ -36,6 +36,8 @@
 #include <memory>
 #include <stdexcept>
 #include <thread>
+#include <unordered_set>
+#include <mutex>
 
 #include <netinet/in.h>
 #include <sys/socket.h>
@@ -62,30 +64,29 @@ public:
     // Binds and listens on the configured port.
     // Launches the accept loop in a background thread.
     void start() {
-        listen_fd_ = ::socket(AF_INET, SOCK_STREAM, 0);
-        if (listen_fd_ < 0) {
+        int fd = ::socket(AF_INET, SOCK_STREAM, 0);
+        if (fd < 0) {
             throw std::runtime_error(std::string{"socket(): "} + std::strerror(errno));
         }
 
-        net::set_socket_options(listen_fd_);
+        net::set_socket_options(fd);
 
         sockaddr_in addr{};
         addr.sin_family      = AF_INET;
         addr.sin_addr.s_addr = htonl(INADDR_LOOPBACK);  // 127.0.0.1
         addr.sin_port        = htons(port_);
 
-        if (::bind(listen_fd_, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
-            ::close(listen_fd_);
-            listen_fd_ = -1;
+        if (::bind(fd, reinterpret_cast<sockaddr*>(&addr), sizeof(addr)) < 0) {
+            ::close(fd);
             throw std::runtime_error(std::string{"bind(): "} + std::strerror(errno));
         }
 
-        if (::listen(listen_fd_, /*backlog=*/128) < 0) {
-            ::close(listen_fd_);
-            listen_fd_ = -1;
+        if (::listen(fd, /*backlog=*/128) < 0) {
+            ::close(fd);
             throw std::runtime_error(std::string{"listen(): "} + std::strerror(errno));
         }
 
+        listen_fd_.store(fd, std::memory_order_release);
         running_.store(true, std::memory_order_release);
         accept_thread_ = std::thread{[this]{ accept_loop(); }};
     }
@@ -96,10 +97,18 @@ public:
         bool expected = true;
         if (!running_.compare_exchange_strong(expected, false)) return;
 
-        if (listen_fd_ >= 0) {
-            ::shutdown(listen_fd_, SHUT_RDWR);
-            ::close(listen_fd_);
-            listen_fd_ = -1;
+        int fd = listen_fd_.exchange(-1, std::memory_order_acq_rel);
+        if (fd >= 0) {
+            ::shutdown(fd, SHUT_RDWR);
+            ::close(fd);
+        }
+
+        // Proactively unblock any active connection threads
+        {
+            std::lock_guard lk{tracker_->mu};
+            for (int cfd : tracker_->fds) {
+                ::shutdown(cfd, SHUT_RDWR);
+            }
         }
 
         if (accept_thread_.joinable()) {
@@ -109,26 +118,35 @@ public:
     }
 
 private:
-    uint16_t                        port_;
-    std::shared_ptr<RequestHandler> handler_;
-    Logger                          log_;
+    struct ConnectionTracker {
+        std::mutex mu;
+        std::unordered_set<int> fds;
+    };
 
-    int                 listen_fd_{-1};
-    std::atomic<bool>   running_{false};
-    std::thread         accept_thread_;
+    uint16_t                           port_;
+    std::shared_ptr<RequestHandler>    handler_;
+    Logger                             log_;
+
+    std::atomic<int>                   listen_fd_{-1};
+    std::atomic<bool>                  running_{false};
+    std::thread                        accept_thread_;
+    std::shared_ptr<ConnectionTracker> tracker_{std::make_shared<ConnectionTracker>()};
 
     // ── accept_loop ───────────────────────────────────────────────────────
     void accept_loop() {
         log_.info("accept_loop started on port {}", port_);
         while (running_.load(std::memory_order_acquire)) {
+            int lfd = listen_fd_.load(std::memory_order_acquire);
+            if (lfd < 0) break;
+
             sockaddr_in client_addr{};
             socklen_t   client_len = sizeof(client_addr);
 
-            int client_fd = ::accept(listen_fd_,
+            int client_fd = ::accept(lfd,
                                      reinterpret_cast<sockaddr*>(&client_addr),
                                      &client_len);
             if (client_fd < 0) {
-                if (!running_.load()) break;  // shutdown in progress
+                if (!running_.load(std::memory_order_acquire)) break;  // shutdown in progress
                 if (errno == EINTR)   continue;
                 log_.warn("accept() error: {}", std::strerror(errno));
                 continue;
@@ -140,23 +158,34 @@ private:
             ::inet_ntop(AF_INET, &client_addr.sin_addr, ip_str, sizeof(ip_str));
             log_.info("new connection from {}:{}", ip_str, ntohs(client_addr.sin_port));
 
-            // Launch a detached thread for this connection.
-            // The thread captures client_fd by value; it owns the fd.
-            std::thread{[this, client_fd]{ connection_handler(client_fd); }}.detach();
+            {
+                std::lock_guard lk{tracker_->mu};
+                tracker_->fds.insert(client_fd);
+            }
+
+            // Launch a detached worker thread.
+            // DO NOT capture `this`! Shared ownership via std::shared_ptr guarantees
+            // safety if TcpServer is destructed while connections are closing.
+            auto handler_copy = handler_;
+            auto tracker_copy = tracker_;
+            std::thread{[client_fd, handler_copy, tracker_copy] {
+                connection_handler(client_fd, handler_copy);
+                std::lock_guard lk{tracker_copy->mu};
+                tracker_copy->fds.erase(client_fd);
+            }}.detach();
         }
         log_.info("accept_loop exiting");
     }
 
     // ── connection_handler ────────────────────────────────────────────────
     //
-    // Runs in its own thread.  Reads framed requests, dispatches to the
-    // RequestHandler, writes framed responses.  Loops until the peer closes
-    // the connection or an error occurs.
-    //
-    // This is the "inner loop" of the server.  Correctness of frame reading
-    // and writing is crucial: see frame_io.hpp and socket_utils.hpp.
-    void connection_handler(int client_fd) {
-        log_.debug("connection_handler started for fd={}", client_fd);
+    // Runs in its own thread. Does NOT depend on `this->log_` or `this->handler_`
+    // to avoid use-after-free if the server object is destroyed while a client
+    // connection is terminating.
+    static void connection_handler(int client_fd, std::shared_ptr<RequestHandler> handler) {
+        Logger log{"conn"};
+        log.debug("connection_handler started for fd={}", client_fd);
+
         // RAII: always close the socket when this function exits.
         struct Guard {
             int fd;
@@ -165,7 +194,7 @@ private:
                 ::close(fd);
                 log.debug("connection fd={} closed", fd);
             }
-        } guard{client_fd, log_};
+        } guard{client_fd, log};
 
         while (true) {
             try {
@@ -173,16 +202,16 @@ private:
                 proto::Request req = net::recv_request(client_fd);
 
                 // 2. Dispatch to the state machine.
-                proto::Response resp = handler_->handle(req);
+                proto::Response resp = handler->handle(req);
 
                 // 3. Send the framed response back.
                 net::send_response(client_fd, resp);
 
             } catch (const net::PeerClosedError&) {
-                log_.debug("fd={} peer closed connection", client_fd);
+                log.debug("fd={} peer closed connection", client_fd);
                 break;
             } catch (const std::exception& ex) {
-                log_.warn("fd={} protocol error: {}", client_fd, ex.what());
+                log.warn("fd={} protocol error: {}", client_fd, ex.what());
                 // Send an error response if we can, then close.
                 try {
                     proto::Response err_resp;

@@ -238,6 +238,7 @@ tests/integration/clean: tests/integration/CMakeFiles/test_server_client.dir/cle
 # Recursive "all" directory target.
 tests/unit/all: tests/unit/CMakeFiles/test_kv_store.dir/all
 tests/unit/all: tests/unit/CMakeFiles/test_protocol.dir/all
+tests/unit/all: tests/unit/CMakeFiles/test_wal.dir/all
 .PHONY : tests/unit/all
 
 # Recursive "preinstall" directory target.
@@ -247,6 +248,7 @@ tests/unit/preinstall:
 # Recursive "clean" directory target.
 tests/unit/clean: tests/unit/CMakeFiles/test_kv_store.dir/clean
 tests/unit/clean: tests/unit/CMakeFiles/test_protocol.dir/clean
+tests/unit/clean: tests/unit/CMakeFiles/test_wal.dir/clean
 .PHONY : tests/unit/clean
 
 #=============================================================================
@@ -309,6 +311,7 @@ src/common/CMakeFiles/kv_common.dir/clean:
 
 # All Build rule for target.
 src/network/CMakeFiles/kv_network.dir/all: src/common/CMakeFiles/kv_common.dir/all
+src/network/CMakeFiles/kv_network.dir/all: src/storage/CMakeFiles/kv_storage.dir/all
 	$(MAKE) $(MAKESILENT) -f src/network/CMakeFiles/kv_network.dir/build.make src/network/CMakeFiles/kv_network.dir/depend
 	$(MAKE) $(MAKESILENT) -f src/network/CMakeFiles/kv_network.dir/build.make src/network/CMakeFiles/kv_network.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/rohit/projects/distributed-kv/build/debug/CMakeFiles --progress-num=7,8 "Built target kv_network"
@@ -316,7 +319,7 @@ src/network/CMakeFiles/kv_network.dir/all: src/common/CMakeFiles/kv_common.dir/a
 
 # Build rule for subdir invocation for target.
 src/network/CMakeFiles/kv_network.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 4
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 6
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/network/CMakeFiles/kv_network.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 0
 .PHONY : src/network/CMakeFiles/kv_network.dir/rule
@@ -334,7 +337,7 @@ src/network/CMakeFiles/kv_network.dir/clean:
 # Target rules for target src/storage/CMakeFiles/kv_storage.dir
 
 # All Build rule for target.
-src/storage/CMakeFiles/kv_storage.dir/all:
+src/storage/CMakeFiles/kv_storage.dir/all: src/common/CMakeFiles/kv_common.dir/all
 	$(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/depend
 	$(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/rohit/projects/distributed-kv/build/debug/CMakeFiles --progress-num=11,12 "Built target kv_storage"
@@ -342,7 +345,7 @@ src/storage/CMakeFiles/kv_storage.dir/all:
 
 # Build rule for subdir invocation for target.
 src/storage/CMakeFiles/kv_storage.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 2
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 4
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 src/storage/CMakeFiles/kv_storage.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 0
 .PHONY : src/storage/CMakeFiles/kv_storage.dir/rule
@@ -388,6 +391,7 @@ src/state_machine/CMakeFiles/kv_state_machine.dir/clean:
 # All Build rule for target.
 client/CMakeFiles/kv-client.dir/all: src/common/CMakeFiles/kv_common.dir/all
 client/CMakeFiles/kv-client.dir/all: src/network/CMakeFiles/kv_network.dir/all
+client/CMakeFiles/kv-client.dir/all: src/storage/CMakeFiles/kv_storage.dir/all
 	$(MAKE) $(MAKESILENT) -f client/CMakeFiles/kv-client.dir/build.make client/CMakeFiles/kv-client.dir/depend
 	$(MAKE) $(MAKESILENT) -f client/CMakeFiles/kv-client.dir/build.make client/CMakeFiles/kv-client.dir/build
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/rohit/projects/distributed-kv/build/debug/CMakeFiles --progress-num=1,2 "Built target kv-client"
@@ -395,7 +399,7 @@ client/CMakeFiles/kv-client.dir/all: src/network/CMakeFiles/kv_network.dir/all
 
 # Build rule for subdir invocation for target.
 client/CMakeFiles/kv-client.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 6
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 8
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 client/CMakeFiles/kv-client.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 0
 .PHONY : client/CMakeFiles/kv-client.dir/rule
@@ -463,11 +467,40 @@ tests/unit/CMakeFiles/test_protocol.dir/clean:
 .PHONY : tests/unit/CMakeFiles/test_protocol.dir/clean
 
 #=============================================================================
+# Target rules for target tests/unit/CMakeFiles/test_wal.dir
+
+# All Build rule for target.
+tests/unit/CMakeFiles/test_wal.dir/all: src/common/CMakeFiles/kv_common.dir/all
+tests/unit/CMakeFiles/test_wal.dir/all: src/storage/CMakeFiles/kv_storage.dir/all
+tests/unit/CMakeFiles/test_wal.dir/all: src/state_machine/CMakeFiles/kv_state_machine.dir/all
+	$(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/depend
+	$(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/build
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/rohit/projects/distributed-kv/build/debug/CMakeFiles --progress-num=19,20 "Built target test_wal"
+.PHONY : tests/unit/CMakeFiles/test_wal.dir/all
+
+# Build rule for subdir invocation for target.
+tests/unit/CMakeFiles/test_wal.dir/rule: cmake_check_build_system
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 8
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tests/unit/CMakeFiles/test_wal.dir/all
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 0
+.PHONY : tests/unit/CMakeFiles/test_wal.dir/rule
+
+# Convenience name for target.
+test_wal: tests/unit/CMakeFiles/test_wal.dir/rule
+.PHONY : test_wal
+
+# clean rule for target.
+tests/unit/CMakeFiles/test_wal.dir/clean:
+	$(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/clean
+.PHONY : tests/unit/CMakeFiles/test_wal.dir/clean
+
+#=============================================================================
 # Target rules for target tests/integration/CMakeFiles/test_server_client.dir
 
 # All Build rule for target.
 tests/integration/CMakeFiles/test_server_client.dir/all: src/common/CMakeFiles/kv_common.dir/all
 tests/integration/CMakeFiles/test_server_client.dir/all: src/network/CMakeFiles/kv_network.dir/all
+tests/integration/CMakeFiles/test_server_client.dir/all: src/storage/CMakeFiles/kv_storage.dir/all
 tests/integration/CMakeFiles/test_server_client.dir/all: src/state_machine/CMakeFiles/kv_state_machine.dir/all
 	$(MAKE) $(MAKESILENT) -f tests/integration/CMakeFiles/test_server_client.dir/build.make tests/integration/CMakeFiles/test_server_client.dir/depend
 	$(MAKE) $(MAKESILENT) -f tests/integration/CMakeFiles/test_server_client.dir/build.make tests/integration/CMakeFiles/test_server_client.dir/build
@@ -476,7 +509,7 @@ tests/integration/CMakeFiles/test_server_client.dir/all: src/state_machine/CMake
 
 # Build rule for subdir invocation for target.
 tests/integration/CMakeFiles/test_server_client.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 8
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 10
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tests/integration/CMakeFiles/test_server_client.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/rohit/projects/distributed-kv/build/debug/CMakeFiles 0
 .PHONY : tests/integration/CMakeFiles/test_server_client.dir/rule

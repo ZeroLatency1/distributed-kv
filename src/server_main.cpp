@@ -12,6 +12,7 @@
 #include "network/tcp_server.hpp"
 #include "state_machine/kv_store.hpp"
 #include "network/request_handler.hpp"
+#include "storage/wal.hpp"
 #include "common/logger.hpp"
 
 #include <csignal>
@@ -21,6 +22,7 @@
 #include <string_view>
 #include <stdexcept>
 #include <iostream>
+#include <filesystem>
 
 // ─── Global shutdown flag ────────────────────────────────────────────────────
 static std::atomic<bool> g_shutdown{false};
@@ -61,9 +63,26 @@ int main(int argc, char* argv[]) {
     std::signal(SIGINT,  signal_handler);
     std::signal(SIGTERM, signal_handler);
 
-    // Build the core objects (Stage 1: in-memory only)
-    auto store   = std::make_shared<kv::KVStore>();
-    auto handler = std::make_shared<kv::RequestHandler>(store);
+    // Prepare data directory and WAL
+    std::filesystem::create_directories(cfg.data_dir);
+    std::string wal_path = cfg.data_dir + "/wal.log";
+
+    auto store = std::make_shared<kv::KVStore>();
+    auto wal   = std::make_shared<kv::WriteAheadLog>(wal_path);
+
+    // Stage 4: Replay WAL to reconstruct in-memory state on startup
+    log.info("Checking WAL for crash recovery: {}", wal_path);
+    std::size_t recovered = wal->recover([&](const kv::WalRecord& r) {
+        if (r.type == kv::WalRecordType::SET) {
+            store->set(r.key, r.value);
+        } else if (r.type == kv::WalRecordType::DELETE) {
+            store->del(r.key);
+        }
+    });
+    log.info("Recovery finished: replayed {} records, restored {} active keys",
+             recovered, store->size());
+
+    auto handler = std::make_shared<kv::RequestHandler>(store, wal);
     kv::TcpServer server{cfg.port, handler};
 
     server.start();

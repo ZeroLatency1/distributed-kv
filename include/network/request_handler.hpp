@@ -17,6 +17,7 @@
 #include "common/protocol.hpp"
 #include "common/logger.hpp"
 #include "state_machine/kv_store.hpp"
+#include "storage/wal.hpp"
 
 #include <memory>
 
@@ -24,8 +25,9 @@ namespace kv {
 
 class RequestHandler {
 public:
-    explicit RequestHandler(std::shared_ptr<KVStore> store)
-        : store_{std::move(store)}, log_{"handler"} {}
+    explicit RequestHandler(std::shared_ptr<KVStore> store,
+                           std::shared_ptr<WriteAheadLog> wal = nullptr)
+        : store_{std::move(store)}, wal_{std::move(wal)}, log_{"handler"} {}
 
     proto::Response handle(const proto::Request& req) {
         proto::Response resp;
@@ -34,6 +36,10 @@ public:
         try {
             switch (req.op) {
                 case proto::Op::SET: {
+                    // Durability step: WAL append + sync must happen BEFORE in-memory apply
+                    if (wal_) {
+                        wal_->append_set(req.key, req.value);
+                    }
                     store_->set(req.key, req.value);
                     resp.status = proto::Status::OK;
                     log_.debug("SET key={} value_len={}", req.key, req.value.size());
@@ -51,6 +57,10 @@ public:
                     break;
                 }
                 case proto::Op::DELETE: {
+                    // Durability step: WAL append + sync before in-memory removal
+                    if (wal_) {
+                        wal_->append_delete(req.key);
+                    }
                     bool removed = store_->del(req.key);
                     resp.status  = removed ? proto::Status::OK : proto::Status::NOT_FOUND;
                     log_.debug("DELETE key={} removed={}", req.key, removed);
@@ -74,8 +84,9 @@ public:
     }
 
 private:
-    std::shared_ptr<KVStore> store_;
-    Logger                   log_;
+    std::shared_ptr<KVStore>       store_;
+    std::shared_ptr<WriteAheadLog> wal_;
+    Logger                         log_;
 };
 
 } // namespace kv

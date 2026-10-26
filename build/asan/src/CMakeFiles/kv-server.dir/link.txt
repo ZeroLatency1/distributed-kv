@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -fsanitize=address "CMakeFiles/kv-server.dir/server_main.cpp.o" -o kv-server  network/libkv_network.a storage/libkv_storage.a state_machine/libkv_state_machine.a common/libkv_common.a 

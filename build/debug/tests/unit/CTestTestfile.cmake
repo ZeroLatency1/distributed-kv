@@ -8,3 +8,5 @@ add_test([=[kv_store]=] "/home/rohit/projects/distributed-kv/build/debug/tests/u
 set_tests_properties([=[kv_store]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;7;add_test;/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;0;")
 add_test([=[protocol]=] "/home/rohit/projects/distributed-kv/build/debug/tests/unit/test_protocol")
 set_tests_properties([=[protocol]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;13;add_test;/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;0;")
+add_test([=[wal]=] "/home/rohit/projects/distributed-kv/build/debug/tests/unit/test_wal")
+set_tests_properties([=[wal]=] PROPERTIES  _BACKTRACE_TRIPLES "/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;19;add_test;/home/rohit/projects/distributed-kv/tests/unit/CMakeLists.txt;0;")

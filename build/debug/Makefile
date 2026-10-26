@@ -221,6 +221,19 @@ test_protocol/fast:
 .PHONY : test_protocol/fast
 
 #=============================================================================
+# Target rules for targets named test_wal
+
+# Build rule for target.
+test_wal: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_wal
+.PHONY : test_wal
+
+# fast build rule for target.
+test_wal/fast:
+	$(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/build
+.PHONY : test_wal/fast
+
+#=============================================================================
 # Target rules for targets named test_server_client
 
 # Build rule for target.
@@ -250,6 +263,7 @@ help:
 	@echo "... test_kv_store"
 	@echo "... test_protocol"
 	@echo "... test_server_client"
+	@echo "... test_wal"
 .PHONY : help
 
 

@@ -144,6 +144,20 @@ test_protocol/fast:
 	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_protocol.dir/build.make tests/unit/CMakeFiles/test_protocol.dir/build
 .PHONY : test_protocol/fast
 
+# Convenience name for target.
+tests/unit/CMakeFiles/test_wal.dir/rule:
+	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tests/unit/CMakeFiles/test_wal.dir/rule
+.PHONY : tests/unit/CMakeFiles/test_wal.dir/rule
+
+# Convenience name for target.
+test_wal: tests/unit/CMakeFiles/test_wal.dir/rule
+.PHONY : test_wal
+
+# fast build rule for target.
+test_wal/fast:
+	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/build
+.PHONY : test_wal/fast
+
 test_kv_store.o: test_kv_store.cpp.o
 .PHONY : test_kv_store.o
 
@@ -192,6 +206,30 @@ test_protocol.cpp.s:
 	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_protocol.dir/build.make tests/unit/CMakeFiles/test_protocol.dir/test_protocol.cpp.s
 .PHONY : test_protocol.cpp.s
 
+test_wal.o: test_wal.cpp.o
+.PHONY : test_wal.o
+
+# target to build an object file
+test_wal.cpp.o:
+	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/test_wal.cpp.o
+.PHONY : test_wal.cpp.o
+
+test_wal.i: test_wal.cpp.i
+.PHONY : test_wal.i
+
+# target to preprocess a source file
+test_wal.cpp.i:
+	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/test_wal.cpp.i
+.PHONY : test_wal.cpp.i
+
+test_wal.s: test_wal.cpp.s
+.PHONY : test_wal.s
+
+# target to generate assembly for a file
+test_wal.cpp.s:
+	cd /home/rohit/projects/distributed-kv/build/debug && $(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/test_wal.cpp.s
+.PHONY : test_wal.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -202,12 +240,16 @@ help:
 	@echo "... rebuild_cache"
 	@echo "... test_kv_store"
 	@echo "... test_protocol"
+	@echo "... test_wal"
 	@echo "... test_kv_store.o"
 	@echo "... test_kv_store.i"
 	@echo "... test_kv_store.s"
 	@echo "... test_protocol.o"
 	@echo "... test_protocol.i"
 	@echo "... test_protocol.s"
+	@echo "... test_wal.o"
+	@echo "... test_wal.i"
+	@echo "... test_wal.s"
 .PHONY : help
 
 

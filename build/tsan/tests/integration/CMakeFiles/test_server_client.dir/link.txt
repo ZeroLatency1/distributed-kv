@@ -1,0 +1,1 @@
+/usr/bin/c++ -g -fsanitize=thread CMakeFiles/test_server_client.dir/test_server_client.cpp.o -o test_server_client  ../../src/network/libkv_network.a ../../src/state_machine/libkv_state_machine.a ../../src/common/libkv_common.a ../../src/storage/libkv_storage.a ../../src/common/libkv_common.a 

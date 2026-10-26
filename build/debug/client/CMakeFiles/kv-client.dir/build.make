@@ -94,6 +94,8 @@ client/kv-client: client/CMakeFiles/kv-client.dir/kv_client.cpp.o
 client/kv-client: client/CMakeFiles/kv-client.dir/build.make
 client/kv-client: src/network/libkv_network.a
 client/kv-client: src/common/libkv_common.a
+client/kv-client: src/storage/libkv_storage.a
+client/kv-client: src/common/libkv_common.a
 client/kv-client: client/CMakeFiles/kv-client.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/rohit/projects/distributed-kv/build/debug/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable kv-client"
 	cd /home/rohit/projects/distributed-kv/build/debug/client && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/kv-client.dir/link.txt --verbose=$(VERBOSE)

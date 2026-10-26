@@ -1,4 +1,6 @@
 # src/storage/CMakeLists.txt
-# Stage 4 will add WAL here. For now a minimal placeholder.
-add_library(kv_storage STATIC storage_stub.cpp)
+add_library(kv_storage STATIC
+    wal.cpp
+)
 target_include_directories(kv_storage PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(kv_storage PUBLIC kv_common)
