@@ -1,0 +1,6 @@
+# src/common/CMakeLists.txt
+add_library(kv_common STATIC
+    logger.cpp
+)
+target_include_directories(kv_common PUBLIC ${CMAKE_SOURCE_DIR}/include)
+target_link_libraries(kv_common PUBLIC Threads::Threads)

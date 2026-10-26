@@ -1,0 +1,81 @@
+// include/network/request_handler.hpp
+//
+// RequestHandler sits between the network layer and the KV state machine.
+//
+// It receives a parsed Request, dispatches to the KVStore, and returns
+// a Response.  By isolating this logic:
+//   - The TcpServer only handles I/O (reading/writing frames).
+//   - The KVStore only handles state.
+//   - The RequestHandler contains the dispatch logic.
+//
+// In later stages, when Raft is added, the RequestHandler will forward
+// mutating operations (SET, DELETE) to the Raft leader instead of applying
+// them directly to the local KVStore.
+
+#pragma once
+
+#include "common/protocol.hpp"
+#include "common/logger.hpp"
+#include "state_machine/kv_store.hpp"
+
+#include <memory>
+
+namespace kv {
+
+class RequestHandler {
+public:
+    explicit RequestHandler(std::shared_ptr<KVStore> store)
+        : store_{std::move(store)}, log_{"handler"} {}
+
+    proto::Response handle(const proto::Request& req) {
+        proto::Response resp;
+        resp.request_id = req.request_id;
+
+        try {
+            switch (req.op) {
+                case proto::Op::SET: {
+                    store_->set(req.key, req.value);
+                    resp.status = proto::Status::OK;
+                    log_.debug("SET key={} value_len={}", req.key, req.value.size());
+                    break;
+                }
+                case proto::Op::GET: {
+                    auto val = store_->get(req.key);
+                    if (val) {
+                        resp.status = proto::Status::OK;
+                        resp.value  = *val;
+                    } else {
+                        resp.status = proto::Status::NOT_FOUND;
+                    }
+                    log_.debug("GET key={} found={}", req.key, val.has_value());
+                    break;
+                }
+                case proto::Op::DELETE: {
+                    bool removed = store_->del(req.key);
+                    resp.status  = removed ? proto::Status::OK : proto::Status::NOT_FOUND;
+                    log_.debug("DELETE key={} removed={}", req.key, removed);
+                    break;
+                }
+                case proto::Op::EXISTS: {
+                    bool found  = store_->exists(req.key);
+                    resp.status = proto::Status::OK;
+                    resp.value  = found ? "1" : "0";
+                    log_.debug("EXISTS key={} found={}", req.key, found);
+                    break;
+                }
+            }
+        } catch (const std::exception& ex) {
+            log_.error("handler exception: {}", ex.what());
+            resp.status = proto::Status::ERROR;
+            resp.value  = ex.what();
+        }
+
+        return resp;
+    }
+
+private:
+    std::shared_ptr<KVStore> store_;
+    Logger                   log_;
+};
+
+} // namespace kv

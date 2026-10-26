@@ -1,0 +1,2 @@
+/usr/bin/ar qc libkv_state_machine.a CMakeFiles/kv_state_machine.dir/kv_store.cpp.o
+/usr/bin/ranlib libkv_state_machine.a

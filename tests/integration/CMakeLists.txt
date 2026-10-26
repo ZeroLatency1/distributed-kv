@@ -1,0 +1,11 @@
+# tests/integration/CMakeLists.txt
+add_executable(test_server_client test_server_client.cpp)
+target_include_directories(test_server_client PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_server_client
+    PRIVATE
+        kv_network
+        kv_state_machine
+        kv_common
+        Threads::Threads
+)
+add_test(NAME server_client COMMAND test_server_client)

@@ -1,0 +1,2 @@
+/usr/bin/ar qc libkv_network.a CMakeFiles/kv_network.dir/tcp_server.cpp.o
+/usr/bin/ranlib libkv_network.a
