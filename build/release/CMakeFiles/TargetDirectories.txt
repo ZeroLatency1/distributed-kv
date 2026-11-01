@@ -22,10 +22,12 @@
 /home/rohit/projects/distributed-kv/build/release/tests/CMakeFiles/rebuild_cache.dir
 /home/rohit/projects/distributed-kv/build/release/tests/unit/CMakeFiles/test_kv_store.dir
 /home/rohit/projects/distributed-kv/build/release/tests/unit/CMakeFiles/test_protocol.dir
+/home/rohit/projects/distributed-kv/build/release/tests/unit/CMakeFiles/test_wal.dir
 /home/rohit/projects/distributed-kv/build/release/tests/unit/CMakeFiles/edit_cache.dir
 /home/rohit/projects/distributed-kv/build/release/tests/unit/CMakeFiles/rebuild_cache.dir
 /home/rohit/projects/distributed-kv/build/release/tests/integration/CMakeFiles/test_server_client.dir
 /home/rohit/projects/distributed-kv/build/release/tests/integration/CMakeFiles/edit_cache.dir
 /home/rohit/projects/distributed-kv/build/release/tests/integration/CMakeFiles/rebuild_cache.dir
+/home/rohit/projects/distributed-kv/build/release/benchmarks/CMakeFiles/kv-bench.dir
 /home/rohit/projects/distributed-kv/build/release/benchmarks/CMakeFiles/edit_cache.dir
 /home/rohit/projects/distributed-kv/build/release/benchmarks/CMakeFiles/rebuild_cache.dir

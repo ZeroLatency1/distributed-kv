@@ -95,6 +95,8 @@ tests/integration/test_server_client: tests/integration/CMakeFiles/test_server_c
 tests/integration/test_server_client: src/network/libkv_network.a
 tests/integration/test_server_client: src/state_machine/libkv_state_machine.a
 tests/integration/test_server_client: src/common/libkv_common.a
+tests/integration/test_server_client: src/storage/libkv_storage.a
+tests/integration/test_server_client: src/common/libkv_common.a
 tests/integration/test_server_client: tests/integration/CMakeFiles/test_server_client.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/rohit/projects/distributed-kv/build/release/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX executable test_server_client"
 	cd /home/rohit/projects/distributed-kv/build/release/tests/integration && $(CMAKE_COMMAND) -E cmake_link_script CMakeFiles/test_server_client.dir/link.txt --verbose=$(VERBOSE)

@@ -221,6 +221,19 @@ test_protocol/fast:
 .PHONY : test_protocol/fast
 
 #=============================================================================
+# Target rules for targets named test_wal
+
+# Build rule for target.
+test_wal: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 test_wal
+.PHONY : test_wal
+
+# fast build rule for target.
+test_wal/fast:
+	$(MAKE) $(MAKESILENT) -f tests/unit/CMakeFiles/test_wal.dir/build.make tests/unit/CMakeFiles/test_wal.dir/build
+.PHONY : test_wal/fast
+
+#=============================================================================
 # Target rules for targets named test_server_client
 
 # Build rule for target.
@@ -233,6 +246,19 @@ test_server_client/fast:
 	$(MAKE) $(MAKESILENT) -f tests/integration/CMakeFiles/test_server_client.dir/build.make tests/integration/CMakeFiles/test_server_client.dir/build
 .PHONY : test_server_client/fast
 
+#=============================================================================
+# Target rules for targets named kv-bench
+
+# Build rule for target.
+kv-bench: cmake_check_build_system
+	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 kv-bench
+.PHONY : kv-bench
+
+# fast build rule for target.
+kv-bench/fast:
+	$(MAKE) $(MAKESILENT) -f benchmarks/CMakeFiles/kv-bench.dir/build.make benchmarks/CMakeFiles/kv-bench.dir/build
+.PHONY : kv-bench/fast
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -241,6 +267,7 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... kv-bench"
 	@echo "... kv-client"
 	@echo "... kv-server"
 	@echo "... kv_common"
@@ -250,6 +277,7 @@ help:
 	@echo "... test_kv_store"
 	@echo "... test_protocol"
 	@echo "... test_server_client"
+	@echo "... test_wal"
 .PHONY : help
 
 

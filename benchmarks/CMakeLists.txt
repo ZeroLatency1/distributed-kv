@@ -1,3 +1,12 @@
 # benchmarks/CMakeLists.txt
-# Stage 5 benchmark client — placeholder for now.
-# Will be populated in Stage 5 (single-node storage benchmark).
+
+add_executable(kv-bench
+    benchmark_main.cpp
+)
+
+target_link_libraries(kv-bench
+    PRIVATE
+        kv_network
+        kv_common
+        Threads::Threads
+)

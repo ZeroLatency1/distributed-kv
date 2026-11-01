@@ -130,29 +130,29 @@ kv_storage/fast:
 	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/build
 .PHONY : kv_storage/fast
 
-storage_stub.o: storage_stub.cpp.o
-.PHONY : storage_stub.o
+wal.o: wal.cpp.o
+.PHONY : wal.o
 
 # target to build an object file
-storage_stub.cpp.o:
-	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o
-.PHONY : storage_stub.cpp.o
+wal.cpp.o:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o
+.PHONY : wal.cpp.o
 
-storage_stub.i: storage_stub.cpp.i
-.PHONY : storage_stub.i
+wal.i: wal.cpp.i
+.PHONY : wal.i
 
 # target to preprocess a source file
-storage_stub.cpp.i:
-	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.i
-.PHONY : storage_stub.cpp.i
+wal.cpp.i:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/wal.cpp.i
+.PHONY : wal.cpp.i
 
-storage_stub.s: storage_stub.cpp.s
-.PHONY : storage_stub.s
+wal.s: wal.cpp.s
+.PHONY : wal.s
 
 # target to generate assembly for a file
-storage_stub.cpp.s:
-	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.s
-.PHONY : storage_stub.cpp.s
+wal.cpp.s:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f src/storage/CMakeFiles/kv_storage.dir/build.make src/storage/CMakeFiles/kv_storage.dir/wal.cpp.s
+.PHONY : wal.cpp.s
 
 # Help Target
 help:
@@ -163,9 +163,9 @@ help:
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
 	@echo "... kv_storage"
-	@echo "... storage_stub.o"
-	@echo "... storage_stub.i"
-	@echo "... storage_stub.s"
+	@echo "... wal.o"
+	@echo "... wal.i"
+	@echo "... wal.s"
 .PHONY : help
 
 

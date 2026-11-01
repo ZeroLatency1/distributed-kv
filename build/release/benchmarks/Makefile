@@ -116,6 +116,44 @@ depend:
 	cd /home/rohit/projects/distributed-kv/build/release && $(CMAKE_COMMAND) -S$(CMAKE_SOURCE_DIR) -B$(CMAKE_BINARY_DIR) --check-build-system CMakeFiles/Makefile.cmake 1
 .PHONY : depend
 
+# Convenience name for target.
+benchmarks/CMakeFiles/kv-bench.dir/rule:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 benchmarks/CMakeFiles/kv-bench.dir/rule
+.PHONY : benchmarks/CMakeFiles/kv-bench.dir/rule
+
+# Convenience name for target.
+kv-bench: benchmarks/CMakeFiles/kv-bench.dir/rule
+.PHONY : kv-bench
+
+# fast build rule for target.
+kv-bench/fast:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f benchmarks/CMakeFiles/kv-bench.dir/build.make benchmarks/CMakeFiles/kv-bench.dir/build
+.PHONY : kv-bench/fast
+
+benchmark_main.o: benchmark_main.cpp.o
+.PHONY : benchmark_main.o
+
+# target to build an object file
+benchmark_main.cpp.o:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f benchmarks/CMakeFiles/kv-bench.dir/build.make benchmarks/CMakeFiles/kv-bench.dir/benchmark_main.cpp.o
+.PHONY : benchmark_main.cpp.o
+
+benchmark_main.i: benchmark_main.cpp.i
+.PHONY : benchmark_main.i
+
+# target to preprocess a source file
+benchmark_main.cpp.i:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f benchmarks/CMakeFiles/kv-bench.dir/build.make benchmarks/CMakeFiles/kv-bench.dir/benchmark_main.cpp.i
+.PHONY : benchmark_main.cpp.i
+
+benchmark_main.s: benchmark_main.cpp.s
+.PHONY : benchmark_main.s
+
+# target to generate assembly for a file
+benchmark_main.cpp.s:
+	cd /home/rohit/projects/distributed-kv/build/release && $(MAKE) $(MAKESILENT) -f benchmarks/CMakeFiles/kv-bench.dir/build.make benchmarks/CMakeFiles/kv-bench.dir/benchmark_main.cpp.s
+.PHONY : benchmark_main.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -124,6 +162,10 @@ help:
 	@echo "... depend"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... kv-bench"
+	@echo "... benchmark_main.o"
+	@echo "... benchmark_main.i"
+	@echo "... benchmark_main.s"
 .PHONY : help
 
 

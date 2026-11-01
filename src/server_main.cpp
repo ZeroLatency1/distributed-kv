@@ -33,8 +33,9 @@ static void signal_handler(int /*sig*/) {
 
 // ─── Minimal CLI parser ───────────────────────────────────────────────────────
 struct Config {
-    uint16_t port    = 9001;
+    uint16_t    port = 9001;
     std::string data_dir = "/tmp/kv-default";
+    bool        enable_wal = true;
 };
 
 static Config parse_args(int argc, char* argv[]) {
@@ -45,8 +46,10 @@ static Config parse_args(int argc, char* argv[]) {
             cfg.port = static_cast<uint16_t>(std::stoi(argv[++i]));
         } else if (arg == "--data-dir" && i + 1 < argc) {
             cfg.data_dir = argv[++i];
+        } else if (arg == "--no-wal") {
+            cfg.enable_wal = false;
         } else if (arg == "--help" || arg == "-h") {
-            std::cout << "Usage: kv-server [--port PORT] [--data-dir DIR]\n";
+            std::cout << "Usage: kv-server [--port PORT] [--data-dir DIR] [--no-wal]\n";
             std::exit(0);
         }
     }
@@ -63,24 +66,29 @@ int main(int argc, char* argv[]) {
     std::signal(SIGINT,  signal_handler);
     std::signal(SIGTERM, signal_handler);
 
-    // Prepare data directory and WAL
-    std::filesystem::create_directories(cfg.data_dir);
-    std::string wal_path = cfg.data_dir + "/wal.log";
-
     auto store = std::make_shared<kv::KVStore>();
-    auto wal   = std::make_shared<kv::WriteAheadLog>(wal_path);
+    std::shared_ptr<kv::WriteAheadLog> wal = nullptr;
 
-    // Stage 4: Replay WAL to reconstruct in-memory state on startup
-    log.info("Checking WAL for crash recovery: {}", wal_path);
-    std::size_t recovered = wal->recover([&](const kv::WalRecord& r) {
-        if (r.type == kv::WalRecordType::SET) {
-            store->set(r.key, r.value);
-        } else if (r.type == kv::WalRecordType::DELETE) {
-            store->del(r.key);
-        }
-    });
-    log.info("Recovery finished: replayed {} records, restored {} active keys",
-             recovered, store->size());
+    if (cfg.enable_wal) {
+        // Prepare data directory and WAL
+        std::filesystem::create_directories(cfg.data_dir);
+        std::string wal_path = cfg.data_dir + "/wal.log";
+        wal = std::make_shared<kv::WriteAheadLog>(wal_path);
+
+        // Stage 4: Replay WAL to reconstruct in-memory state on startup
+        log.info("Checking WAL for crash recovery: {}", wal_path);
+        std::size_t recovered = wal->recover([&](const kv::WalRecord& r) {
+            if (r.type == kv::WalRecordType::SET) {
+                store->set(r.key, r.value);
+            } else if (r.type == kv::WalRecordType::DELETE) {
+                store->del(r.key);
+            }
+        });
+        log.info("Recovery finished: replayed {} records, restored {} active keys",
+                 recovered, store->size());
+    } else {
+        log.info("Running in in-memory mode (--no-wal requested)");
+    }
 
     auto handler = std::make_shared<kv::RequestHandler>(store, wal);
     kv::TcpServer server{cfg.port, handler};

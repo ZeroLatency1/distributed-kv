@@ -8,7 +8,7 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp" "src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o" "gcc" "src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o.d"
+  "/home/rohit/projects/distributed-kv/src/storage/wal.cpp" "src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o" "gcc" "src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o.d"
   )
 
 # Targets to which this target links which contain Fortran sources.

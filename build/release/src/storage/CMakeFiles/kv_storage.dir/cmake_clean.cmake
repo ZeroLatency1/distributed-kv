@@ -1,6 +1,6 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/kv_storage.dir/storage_stub.cpp.o"
-  "CMakeFiles/kv_storage.dir/storage_stub.cpp.o.d"
+  "CMakeFiles/kv_storage.dir/wal.cpp.o"
+  "CMakeFiles/kv_storage.dir/wal.cpp.o.d"
   "libkv_storage.a"
   "libkv_storage.pdb"
 )

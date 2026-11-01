@@ -19,9 +19,9 @@
 },
 {
   "directory": "/home/rohit/projects/distributed-kv/build/release/src/storage",
-  "command": "/usr/bin/c++  -I/home/rohit/projects/distributed-kv/include -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wconversion -Wsign-conversion -Wmisleading-indentation -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -o CMakeFiles/kv_storage.dir/storage_stub.cpp.o -c /home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp",
-  "file": "/home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp",
-  "output": "src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o"
+  "command": "/usr/bin/c++  -I/home/rohit/projects/distributed-kv/include -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wconversion -Wsign-conversion -Wmisleading-indentation -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -o CMakeFiles/kv_storage.dir/wal.cpp.o -c /home/rohit/projects/distributed-kv/src/storage/wal.cpp",
+  "file": "/home/rohit/projects/distributed-kv/src/storage/wal.cpp",
+  "output": "src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o"
 },
 {
   "directory": "/home/rohit/projects/distributed-kv/build/release/src/state_machine",
@@ -48,9 +48,21 @@
   "output": "tests/unit/CMakeFiles/test_protocol.dir/test_protocol.cpp.o"
 },
 {
+  "directory": "/home/rohit/projects/distributed-kv/build/release/tests/unit",
+  "command": "/usr/bin/c++  -I/home/rohit/projects/distributed-kv/include -I/home/rohit/projects/distributed-kv/tests/unit -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wconversion -Wsign-conversion -Wmisleading-indentation -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -o CMakeFiles/test_wal.dir/test_wal.cpp.o -c /home/rohit/projects/distributed-kv/tests/unit/test_wal.cpp",
+  "file": "/home/rohit/projects/distributed-kv/tests/unit/test_wal.cpp",
+  "output": "tests/unit/CMakeFiles/test_wal.dir/test_wal.cpp.o"
+},
+{
   "directory": "/home/rohit/projects/distributed-kv/build/release/tests/integration",
   "command": "/usr/bin/c++  -I/home/rohit/projects/distributed-kv/include -I/home/rohit/projects/distributed-kv/tests/unit -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wconversion -Wsign-conversion -Wmisleading-indentation -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -o CMakeFiles/test_server_client.dir/test_server_client.cpp.o -c /home/rohit/projects/distributed-kv/tests/integration/test_server_client.cpp",
   "file": "/home/rohit/projects/distributed-kv/tests/integration/test_server_client.cpp",
   "output": "tests/integration/CMakeFiles/test_server_client.dir/test_server_client.cpp.o"
+},
+{
+  "directory": "/home/rohit/projects/distributed-kv/build/release/benchmarks",
+  "command": "/usr/bin/c++  -I/home/rohit/projects/distributed-kv/include -O3 -DNDEBUG -std=c++20 -Wall -Wextra -Wpedantic -Wshadow -Wnon-virtual-dtor -Wold-style-cast -Wcast-align -Wunused -Woverloaded-virtual -Wconversion -Wsign-conversion -Wmisleading-indentation -Wduplicated-cond -Wduplicated-branches -Wlogical-op -Wnull-dereference -Wdouble-promotion -Wformat=2 -Wimplicit-fallthrough -o CMakeFiles/kv-bench.dir/benchmark_main.cpp.o -c /home/rohit/projects/distributed-kv/benchmarks/benchmark_main.cpp",
+  "file": "/home/rohit/projects/distributed-kv/benchmarks/benchmark_main.cpp",
+  "output": "benchmarks/CMakeFiles/kv-bench.dir/benchmark_main.cpp.o"
 }
 ]

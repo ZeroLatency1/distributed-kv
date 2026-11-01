@@ -69,28 +69,28 @@ include src/storage/CMakeFiles/kv_storage.dir/progress.make
 # Include the compile flags for this target's objects.
 include src/storage/CMakeFiles/kv_storage.dir/flags.make
 
-src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o: src/storage/CMakeFiles/kv_storage.dir/flags.make
-src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o: /home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp
-src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o: src/storage/CMakeFiles/kv_storage.dir/compiler_depend.ts
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/rohit/projects/distributed-kv/build/release/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o"
-	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o -MF CMakeFiles/kv_storage.dir/storage_stub.cpp.o.d -o CMakeFiles/kv_storage.dir/storage_stub.cpp.o -c /home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp
+src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o: src/storage/CMakeFiles/kv_storage.dir/flags.make
+src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o: /home/rohit/projects/distributed-kv/src/storage/wal.cpp
+src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o: src/storage/CMakeFiles/kv_storage.dir/compiler_depend.ts
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --progress-dir=/home/rohit/projects/distributed-kv/build/release/CMakeFiles --progress-num=$(CMAKE_PROGRESS_1) "Building CXX object src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o"
+	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -MD -MT src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o -MF CMakeFiles/kv_storage.dir/wal.cpp.o.d -o CMakeFiles/kv_storage.dir/wal.cpp.o -c /home/rohit/projects/distributed-kv/src/storage/wal.cpp
 
-src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.i: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/kv_storage.dir/storage_stub.cpp.i"
-	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp > CMakeFiles/kv_storage.dir/storage_stub.cpp.i
+src/storage/CMakeFiles/kv_storage.dir/wal.cpp.i: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Preprocessing CXX source to CMakeFiles/kv_storage.dir/wal.cpp.i"
+	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -E /home/rohit/projects/distributed-kv/src/storage/wal.cpp > CMakeFiles/kv_storage.dir/wal.cpp.i
 
-src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.s: cmake_force
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/kv_storage.dir/storage_stub.cpp.s"
-	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/rohit/projects/distributed-kv/src/storage/storage_stub.cpp -o CMakeFiles/kv_storage.dir/storage_stub.cpp.s
+src/storage/CMakeFiles/kv_storage.dir/wal.cpp.s: cmake_force
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green "Compiling CXX source to assembly CMakeFiles/kv_storage.dir/wal.cpp.s"
+	cd /home/rohit/projects/distributed-kv/build/release/src/storage && /usr/bin/c++ $(CXX_DEFINES) $(CXX_INCLUDES) $(CXX_FLAGS) -S /home/rohit/projects/distributed-kv/src/storage/wal.cpp -o CMakeFiles/kv_storage.dir/wal.cpp.s
 
 # Object files for target kv_storage
 kv_storage_OBJECTS = \
-"CMakeFiles/kv_storage.dir/storage_stub.cpp.o"
+"CMakeFiles/kv_storage.dir/wal.cpp.o"
 
 # External object files for target kv_storage
 kv_storage_EXTERNAL_OBJECTS =
 
-src/storage/libkv_storage.a: src/storage/CMakeFiles/kv_storage.dir/storage_stub.cpp.o
+src/storage/libkv_storage.a: src/storage/CMakeFiles/kv_storage.dir/wal.cpp.o
 src/storage/libkv_storage.a: src/storage/CMakeFiles/kv_storage.dir/build.make
 src/storage/libkv_storage.a: src/storage/CMakeFiles/kv_storage.dir/link.txt
 	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --green --bold --progress-dir=/home/rohit/projects/distributed-kv/build/release/CMakeFiles --progress-num=$(CMAKE_PROGRESS_2) "Linking CXX static library libkv_storage.a"
