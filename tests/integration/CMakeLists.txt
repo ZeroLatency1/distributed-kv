@@ -20,3 +20,15 @@ target_link_libraries(test_replication
         Threads::Threads
 )
 add_test(NAME replication COMMAND test_replication)
+
+add_executable(test_raft_cluster test_raft_cluster.cpp)
+target_include_directories(test_raft_cluster PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_raft_cluster
+    PRIVATE
+        kv_network
+        kv_state_machine
+        kv_common
+        Threads::Threads
+)
+add_test(NAME raft_cluster COMMAND test_raft_cluster)
+

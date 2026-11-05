@@ -29,3 +29,10 @@ add_executable(test_rpc test_rpc.cpp)
 target_include_directories(test_rpc PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
 target_link_libraries(test_rpc PRIVATE kv_common Threads::Threads)
 add_test(NAME rpc COMMAND test_rpc)
+
+# ─── test_raft_election ───────────────────────────────────────────────────
+add_executable(test_raft_election test_raft_election.cpp)
+target_include_directories(test_raft_election PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_raft_election PRIVATE kv_state_machine kv_common Threads::Threads)
+add_test(NAME raft_election COMMAND test_raft_election)
+
