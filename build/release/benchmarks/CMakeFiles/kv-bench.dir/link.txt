@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG "CMakeFiles/kv-bench.dir/benchmark_main.cpp.o" -o kv-bench  ../src/network/libkv_network.a ../src/common/libkv_common.a ../src/storage/libkv_storage.a ../src/common/libkv_common.a 

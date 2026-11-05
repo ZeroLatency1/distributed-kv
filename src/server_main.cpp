@@ -13,6 +13,7 @@
 #include "state_machine/kv_store.hpp"
 #include "network/request_handler.hpp"
 #include "storage/wal.hpp"
+#include "cluster/cluster_config.hpp"
 #include "common/logger.hpp"
 
 #include <csignal>
@@ -31,10 +32,12 @@ static void signal_handler(int /*sig*/) {
     g_shutdown.store(true, std::memory_order_relaxed);
 }
 
-// ─── Minimal CLI parser ───────────────────────────────────────────────────────
+// ─── CLI parser ──────────────────────────────────────────────────────────────
 struct Config {
+    uint32_t    node_id = 1;
     uint16_t    port = 9001;
     std::string data_dir = "/tmp/kv-default";
+    std::string cluster_conf = "";
     bool        enable_wal = true;
 };
 
@@ -42,14 +45,18 @@ static Config parse_args(int argc, char* argv[]) {
     Config cfg;
     for (int i = 1; i < argc; ++i) {
         std::string_view arg{argv[i]};
-        if (arg == "--port" && i + 1 < argc) {
+        if (arg == "--id" && i + 1 < argc) {
+            cfg.node_id = static_cast<uint32_t>(std::stoul(argv[++i]));
+        } else if (arg == "--port" && i + 1 < argc) {
             cfg.port = static_cast<uint16_t>(std::stoi(argv[++i]));
         } else if (arg == "--data-dir" && i + 1 < argc) {
             cfg.data_dir = argv[++i];
+        } else if (arg == "--config" && i + 1 < argc) {
+            cfg.cluster_conf = argv[++i];
         } else if (arg == "--no-wal") {
             cfg.enable_wal = false;
         } else if (arg == "--help" || arg == "-h") {
-            std::cout << "Usage: kv-server [--port PORT] [--data-dir DIR] [--no-wal]\n";
+            std::cout << "Usage: kv-server [--id ID] [--port PORT] [--data-dir DIR] [--config CONF] [--no-wal]\n";
             std::exit(0);
         }
     }
@@ -59,8 +66,27 @@ static Config parse_args(int argc, char* argv[]) {
 int main(int argc, char* argv[]) {
     Config cfg = parse_args(argc, argv);
 
-    kv::Logger log{"server"};
-    log.info("Starting kv-server on port {}", cfg.port);
+    // If cluster configuration file is provided, resolve node endpoint
+    kv::ClusterConfig cluster_cfg;
+    if (!cfg.cluster_conf.empty()) {
+        try {
+            cluster_cfg = kv::ClusterConfig::load_from_file(cfg.cluster_conf);
+            if (cluster_cfg.has_node(cfg.node_id)) {
+                const auto& node_info = cluster_cfg.get_node(cfg.node_id);
+                cfg.port = node_info.client_port;
+            }
+        } catch (const std::exception& e) {
+            std::cerr << "Config error: " << e.what() << "\n";
+            return 1;
+        }
+    }
+
+    std::string comp_name = "node" + std::to_string(cfg.node_id);
+    kv::Logger log{comp_name};
+    log.info("Starting kv-server (node_id={}) on port {}", cfg.node_id, cfg.port);
+    if (cluster_cfg.cluster_size() > 0) {
+        log.info("Cluster size: {}, Quorum: {}", cluster_cfg.cluster_size(), cluster_cfg.quorum_size());
+    }
 
     // Install signal handlers for clean shutdown
     std::signal(SIGINT,  signal_handler);
@@ -94,16 +120,15 @@ int main(int argc, char* argv[]) {
     kv::TcpServer server{cfg.port, handler};
 
     server.start();
-    log.info("Server listening on 127.0.0.1:{}", cfg.port);
-    log.info("Press Ctrl-C to stop.");
+    log.info("Node {} listening on 127.0.0.1:{}", cfg.node_id, cfg.port);
 
     // Block until shutdown signal
     while (!g_shutdown.load(std::memory_order_relaxed)) {
         std::this_thread::sleep_for(std::chrono::milliseconds(100));
     }
 
-    log.info("Shutdown signal received. Stopping server...");
+    log.info("Shutdown signal received. Stopping node {}...", cfg.node_id);
     server.stop();
-    log.info("Server stopped cleanly.");
+    log.info("Node {} stopped cleanly.", cfg.node_id);
     return 0;
 }

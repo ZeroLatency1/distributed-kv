@@ -1,1 +1,0 @@
-/usr/bin/c++ -O3 -DNDEBUG "CMakeFiles/kv-client.dir/kv_client.cpp.o" -o kv-client  ../src/network/libkv_network.a ../src/common/libkv_common.a ../src/storage/libkv_storage.a ../src/common/libkv_common.a 

@@ -1,2 +1,0 @@
-/usr/bin/ar qc libkv_storage.a CMakeFiles/kv_storage.dir/wal.cpp.o
-/usr/bin/ranlib libkv_storage.a

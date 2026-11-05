@@ -9,3 +9,14 @@ target_link_libraries(test_server_client
         Threads::Threads
 )
 add_test(NAME server_client COMMAND test_server_client)
+
+add_executable(test_replication test_replication.cpp)
+target_include_directories(test_replication PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_replication
+    PRIVATE
+        kv_network
+        kv_state_machine
+        kv_common
+        Threads::Threads
+)
+add_test(NAME replication COMMAND test_replication)

@@ -1,2 +1,0 @@
-/usr/bin/ar qc libkv_common.a CMakeFiles/kv_common.dir/logger.cpp.o
-/usr/bin/ranlib libkv_common.a

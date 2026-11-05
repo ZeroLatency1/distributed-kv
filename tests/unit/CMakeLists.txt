@@ -17,3 +17,15 @@ add_executable(test_wal test_wal.cpp)
 target_include_directories(test_wal PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
 target_link_libraries(test_wal PRIVATE kv_storage kv_state_machine kv_common Threads::Threads)
 add_test(NAME wal COMMAND test_wal)
+
+# ─── test_cluster_config ──────────────────────────────────────────────────
+add_executable(test_cluster_config test_cluster_config.cpp)
+target_include_directories(test_cluster_config PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_cluster_config PRIVATE kv_common Threads::Threads)
+add_test(NAME cluster_config COMMAND test_cluster_config)
+
+# ─── test_rpc ─────────────────────────────────────────────────────────────
+add_executable(test_rpc test_rpc.cpp)
+target_include_directories(test_rpc PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_rpc PRIVATE kv_common Threads::Threads)
+add_test(NAME rpc COMMAND test_rpc)

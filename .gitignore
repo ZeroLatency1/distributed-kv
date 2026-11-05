@@ -1,0 +1,9 @@
+build/
+bin/
+data/
+*.log
+*.wal
+.vscode/
+.idea/
+compile_commands.json
+
