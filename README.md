@@ -56,6 +56,13 @@ bash scripts/build.sh tsan   # ThreadSanitizer
 bash scripts/build.sh ubsan  # UndefinedBehaviorSanitizer
 ```
 
+## Benchmark Results (Release Build, Loopback TCP, 4 Threads, 50K Ops, 64B Payload)
+
+| Workload | Throughput | P50 Latency | P95 Latency | P99 Latency | Errors |
+|---|---|---|---|---|---|
+| 100% SET | 16,431 ops/sec | 0.21 ms | 0.39 ms | 0.56 ms | 0 |
+| 100% GET | 16,635 ops/sec | 0.21 ms | 0.39 ms | 0.58 ms | 0 |
+
 ## Repository Structure
 
 ```
