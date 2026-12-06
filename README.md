@@ -169,6 +169,25 @@ Results are populated after Stage 5 and Stage 23. All values are real measuremen
 
 ---
 
+## Raft Consensus & Fault Tolerance (Stages 9–12)
+
+The distributed consensus layer is implemented from scratch in C++20 under `include/raft/`:
+
+- **Leader Election & Log Replication** (`raft_node.hpp`, `raft_log.hpp`, `raft_types.hpp`): Randomized election timeouts (150–300 ms), 50 ms heartbeats, log matching & conflict truncation, and quorum commitment (§5.4.2).
+- **Durable State Persistence** (`raft_persistence.hpp`): Atomic write-to-temp + `fsync` + `rename` + directory `fsync` for `currentTerm`, `votedFor`, and `log[]`.
+- **Client–Raft Integration** (`request_handler.hpp`): `SET` / `DELETE` route through `RaftNode::propose(...)`; non-leaders return `Status::NOT_LEADER` with a `leader_id` hint.
+- **Snapshots & Log Compaction** (`raft_snapshot.hpp`, `raft_log.hpp`): Point-in-time `KVStore` snapshots (`RSNP` v1) and `RaftLog::compact_up_to(...)` with offset-aware indexing.
+
+Run the full test suite (12 unit & integration tests):
+
+```bash
+cd build/debug
+cmake --build . -j8
+ctest --output-on-failure
+```
+
+---
+
 ## License
 
 MIT
