@@ -42,3 +42,9 @@ target_include_directories(test_raft_persistence PRIVATE ${CMAKE_SOURCE_DIR}/tes
 target_link_libraries(test_raft_persistence PRIVATE kv_state_machine kv_common Threads::Threads)
 add_test(NAME raft_persistence COMMAND test_raft_persistence)
 
+# ─── test_raft_snapshot ───────────────────────────────────────────────────
+add_executable(test_raft_snapshot test_raft_snapshot.cpp)
+target_include_directories(test_raft_snapshot PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_raft_snapshot PRIVATE kv_state_machine kv_common Threads::Threads)
+add_test(NAME raft_snapshot COMMAND test_raft_snapshot)
+
