@@ -107,6 +107,15 @@ public:
         return entries_.size();
     }
 
+    void load_from_vector(std::vector<rpc::LogEntry> loaded) {
+        if (loaded.empty()) {
+            entries_.clear();
+            entries_.push_back(rpc::LogEntry{.term = 0, .index = 0, .command = ""});
+        } else {
+            entries_ = std::move(loaded);
+        }
+    }
+
     [[nodiscard]] const std::vector<rpc::LogEntry>& all_entries() const noexcept {
         return entries_;
     }

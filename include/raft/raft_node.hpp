@@ -12,6 +12,7 @@
 
 #include "raft/raft_types.hpp"
 #include "raft/raft_log.hpp"
+#include "raft/raft_persistence.hpp"
 #include "rpc/rpc_message.hpp"
 #include "rpc/rpc_client.hpp"
 #include "rpc/rpc_server.hpp"
@@ -35,13 +36,26 @@ class RaftNode : public rpc::RpcDispatcher, public std::enable_shared_from_this<
 public:
     RaftNode(uint32_t node_id,
              ClusterConfig cluster_cfg,
-             std::shared_ptr<KVStore> state_machine)
+             std::shared_ptr<KVStore> state_machine,
+             std::filesystem::path persist_dir = {})
         : node_id_(node_id),
           cluster_cfg_(std::move(cluster_cfg)),
           state_machine_(std::move(state_machine)),
           logger_{"raft_node_" + std::to_string(node_id)},
           rng_(std::random_device{}() ^ (node_id * 104729)) {
-        
+
+        if (!persist_dir.empty()) {
+            persistence_ = std::make_unique<RaftPersistence>(std::move(persist_dir));
+            std::vector<rpc::LogEntry> loaded_entries;
+            if (persistence_->load(current_term_, voted_for_, loaded_entries)) {
+                log_.load_from_vector(std::move(loaded_entries));
+                logger_.info("Node {} loaded persisted state: term={}, voted_for={}, log_last_index={}",
+                             node_id_, current_term_, voted_for_, log_.last_index());
+            } else {
+                logger_.error("Node {} failed to load persisted state!", node_id_);
+            }
+        }
+
         // Initialize peer RPC clients
         for (const auto& peer : cluster_cfg_.peers_for(node_id_)) {
             peer_clients_[peer.node_id] = std::make_shared<rpc::RpcClient>(peer.host, peer.peer_port, RPC_TIMEOUT);
@@ -122,6 +136,7 @@ public:
         // 2. Rule: If term > currentTerm, update term and step down to follower
         if (args.term > current_term_) {
             become_follower_locked(args.term, 0);
+            persist_state_locked();
         }
 
         // 3. Rule: Check election restriction (§5.4.1)
@@ -133,6 +148,7 @@ public:
         // 4. Rule: Vote if voted_for is null or candidate_id, AND candidate's log is up-to-date (§5.2)
         if ((voted_for_ == 0 || voted_for_ == args.candidate_id) && log_ok) {
             voted_for_ = args.candidate_id;
+            persist_state_locked();
             reply.vote_granted = true;
             reset_election_deadline_locked();
             logger_.debug("Node {} granted vote to Node {} for term {}", node_id_, args.candidate_id, current_term_);
@@ -154,6 +170,7 @@ public:
         // 2. Valid leader for term >= currentTerm: acknowledge and reset election timer
         if (args.term > current_term_) {
             become_follower_locked(args.term, args.leader_id);
+            persist_state_locked();
         } else if (role_ == Role::CANDIDATE) {
             become_follower_locked(args.term, args.leader_id);
         } else {
@@ -171,6 +188,7 @@ public:
         // 4. Append new entries and truncate conflicts (§5.3)
         if (!args.entries.empty()) {
             log_.append_entries_from_leader(args.entries);
+            persist_state_locked();
         }
 
         // 5. Rule: If leader_commit > commit_index, commit_index = min(leader_commit, last_index) (§5.3)
@@ -204,6 +222,7 @@ public:
 
             assigned_term  = current_term_;
             assigned_index = log_.append(assigned_term, std::move(command));
+            persist_state_locked();
             match_index_[node_id_] = assigned_index;
 
             logger_.debug("Leader {} appended command at index {} term {}", node_id_, assigned_index, assigned_term);
@@ -356,6 +375,7 @@ private:
         current_term_++;
         voted_for_ = node_id_;
         leader_id_ = 0;
+        persist_state_locked();
         reset_election_deadline_locked();
 
         uint64_t term = current_term_;
@@ -514,7 +534,14 @@ private:
     const uint32_t                                 node_id_;
     const ClusterConfig                            cluster_cfg_;
     const std::shared_ptr<KVStore>                 state_machine_;
+    void persist_state_locked() {
+        if (persistence_ && !persistence_->save(current_term_, voted_for_, log_.all_entries())) {
+            logger_.error("Node {} failed to persist Raft state!", node_id_);
+        }
+    }
+
     Logger                                         logger_;
+    std::unique_ptr<RaftPersistence>               persistence_;
     std::map<uint32_t, std::shared_ptr<rpc::RpcClient>> peer_clients_;
 
     mutable std::mutex                             mutex_;

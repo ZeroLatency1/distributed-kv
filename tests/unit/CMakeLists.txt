@@ -36,3 +36,9 @@ target_include_directories(test_raft_election PRIVATE ${CMAKE_SOURCE_DIR}/tests/
 target_link_libraries(test_raft_election PRIVATE kv_state_machine kv_common Threads::Threads)
 add_test(NAME raft_election COMMAND test_raft_election)
 
+# ─── test_raft_persistence ────────────────────────────────────────────────
+add_executable(test_raft_persistence test_raft_persistence.cpp)
+target_include_directories(test_raft_persistence PRIVATE ${CMAKE_SOURCE_DIR}/tests/unit)
+target_link_libraries(test_raft_persistence PRIVATE kv_state_machine kv_common Threads::Threads)
+add_test(NAME raft_persistence COMMAND test_raft_persistence)
+
