@@ -18,6 +18,7 @@
 #include "common/logger.hpp"
 #include "state_machine/kv_store.hpp"
 #include "storage/wal.hpp"
+#include "raft/raft_node.hpp"
 
 #include <memory>
 
@@ -26,8 +27,12 @@ namespace kv {
 class RequestHandler {
 public:
     explicit RequestHandler(std::shared_ptr<KVStore> store,
-                           std::shared_ptr<WriteAheadLog> wal = nullptr)
-        : store_{std::move(store)}, wal_{std::move(wal)}, log_{"handler"} {}
+                           std::shared_ptr<WriteAheadLog> wal = nullptr,
+                           std::shared_ptr<raft::RaftNode> raft = nullptr)
+        : store_{std::move(store)},
+          wal_{std::move(wal)},
+          raft_{std::move(raft)},
+          log_{"handler"} {}
 
     proto::Response handle(const proto::Request& req) {
         proto::Response resp;
@@ -36,6 +41,20 @@ public:
         try {
             switch (req.op) {
                 case proto::Op::SET: {
+                    if (raft_) {
+                        auto res = raft_->propose("SET:" + req.key + ":" + req.value);
+                        if (res.status == raft::ProposeStatus::SUCCESS) {
+                            resp.status = proto::Status::OK;
+                        } else if (res.status == raft::ProposeStatus::NOT_LEADER ||
+                                   res.status == raft::ProposeStatus::LEADER_TRANSITIONED) {
+                            resp.status = proto::Status::NOT_LEADER;
+                            resp.value  = "leader_id=" + std::to_string(res.leader_id);
+                        } else {
+                            resp.status = proto::Status::ERROR;
+                            resp.value  = "raft propose failed";
+                        }
+                        break;
+                    }
                     // Durability step: WAL append + sync must happen BEFORE in-memory apply
                     if (wal_) {
                         wal_->append_set(req.key, req.value);
@@ -46,6 +65,11 @@ public:
                     break;
                 }
                 case proto::Op::GET: {
+                    if (raft_ && raft_->role() != raft::Role::LEADER) {
+                        resp.status = proto::Status::NOT_LEADER;
+                        resp.value  = "leader_id=" + std::to_string(raft_->leader_id());
+                        break;
+                    }
                     auto val = store_->get(req.key);
                     if (val) {
                         resp.status = proto::Status::OK;
@@ -57,6 +81,20 @@ public:
                     break;
                 }
                 case proto::Op::DELETE: {
+                    if (raft_) {
+                        auto res = raft_->propose("DEL:" + req.key);
+                        if (res.status == raft::ProposeStatus::SUCCESS) {
+                            resp.status = proto::Status::OK;
+                        } else if (res.status == raft::ProposeStatus::NOT_LEADER ||
+                                   res.status == raft::ProposeStatus::LEADER_TRANSITIONED) {
+                            resp.status = proto::Status::NOT_LEADER;
+                            resp.value  = "leader_id=" + std::to_string(res.leader_id);
+                        } else {
+                            resp.status = proto::Status::ERROR;
+                            resp.value  = "raft propose failed";
+                        }
+                        break;
+                    }
                     // Durability step: WAL append + sync before in-memory removal
                     if (wal_) {
                         wal_->append_delete(req.key);
@@ -67,6 +105,11 @@ public:
                     break;
                 }
                 case proto::Op::EXISTS: {
+                    if (raft_ && raft_->role() != raft::Role::LEADER) {
+                        resp.status = proto::Status::NOT_LEADER;
+                        resp.value  = "leader_id=" + std::to_string(raft_->leader_id());
+                        break;
+                    }
                     bool found  = store_->exists(req.key);
                     resp.status = proto::Status::OK;
                     resp.value  = found ? "1" : "0";
@@ -84,9 +127,10 @@ public:
     }
 
 private:
-    std::shared_ptr<KVStore>       store_;
-    std::shared_ptr<WriteAheadLog> wal_;
-    Logger                         log_;
+    std::shared_ptr<KVStore>        store_;
+    std::shared_ptr<WriteAheadLog>  wal_;
+    std::shared_ptr<raft::RaftNode> raft_;
+    Logger                          log_;
 };
 
 } // namespace kv
